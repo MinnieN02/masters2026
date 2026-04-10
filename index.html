@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⛳ Masters 2026 — Fantasy Pool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:          #0d2118;
+      --bg2:         #1a3a2a;
+      --bg3:         #22432f;
+      --gold:        #c9a84c;
+      --gold-light:  #e8c97a;
+      --gold-dark:   #8a6f28;
+      --gold-dim:    rgba(201,168,76,0.12);
+      --cream:       #f0ebe0;
+      --cream-muted: #9a9282;
+      --red:         #c0392b;
+      --red-dim:     rgba(192,57,43,0.12);
+      --green-acc:   #4caf50;
+      --silver:      #9ba8b5;
+      --bronze:      #cd7f32;
+      --bord:        rgba(201,168,76,0.18);
+      --bord-bright: rgba(201,168,76,0.5);
+      --card:        rgba(255,255,255,0.04);
+      --card-hover:  rgba(255,255,255,0.07);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 15% 5%, rgba(201,168,76,0.07) 0%, transparent 100%),
+        radial-gradient(ellipse 50% 50% at 85% 95%, rgba(34,67,47,0.5) 0%, transparent 100%),
+        linear-gradient(rgba(201,168,76,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.018) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: linear-gradient(180deg, #071610 0%, #0d2118 100%);
+      border-bottom: 1.5px solid var(--gold);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.6);
+    }
+    .header-inner {
+      max-width: 1140px; margin: 0 auto;
+      padding: 18px 20px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .header-left { display: flex; flex-direction: column; }
+    .header-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold-dark); margin-bottom: 4px;
+    }
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+      font-weight: 700; color: var(--gold); letter-spacing: 0.01em; line-height: 1.1;
+    }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .live-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream-muted);
+    }
+    .live-dot {
+      width: 7px; height: 7px; background: var(--green-acc);
+      border-radius: 50%; flex-shrink: 0;
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.5); opacity: 1; }
+      50%      { box-shadow: 0 0 0 5px rgba(76,175,80,0);  opacity: 0.7; }
+    }
+    .btn {
+      background: transparent; border: 1px solid var(--bord-bright);
+      color: var(--gold); font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 7px 13px; border-radius: 4px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .btn:hover { background: var(--gold-dim); border-color: var(--gold); }
+    .btn.muted { border-color: rgba(160,146,130,0.4); color: var(--cream-muted); }
+
+    /* ─── STATS TICKER ─── */
+    .ticker-wrap {
+      background: rgba(0,0,0,0.35); border-bottom: 1px solid var(--bord);
+      overflow: hidden; height: 34px; display: flex; align-items: center;
+    }
+    .ticker-track {
+      display: flex; align-items: center; gap: 0;
+      white-space: nowrap;
+      animation: ticker 35s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .tick-item {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 0 28px; font-size: 0.73rem;
+    }
+    .tick-lbl {
+      font-family: 'DM Mono', monospace; font-size: 0.58rem;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+    }
+    .tick-val { color: var(--cream); }
+    .tick-sep { color: var(--bord-bright); font-size: 0.9rem; }
+
+    /* ─── CONTAINER ─── */
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px 16px 40px; }
+
+    /* ─── ROUND PROGRESS ─── */
+    .round-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      background: var(--card); border: 1px solid var(--bord);
+      border-radius: 10px; padding: 14px 20px; margin-bottom: 16px;
+    }
+    .round-left { display: flex; align-items: center; gap: 16px; }
+    .round-badge {
+      font-family: 'Playfair Display', serif; font-size: 1.55rem;
+      font-weight: 700; color: var(--gold); line-height: 1;
+    }
+    .round-meta { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--cream-muted); line-height: 1.8; }
+    .round-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rpill {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em;
+      padding: 4px 11px; border-radius: 20px; border: 1px solid var(--bord); color: var(--cream-muted);
+    }
+    .rpill.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .rpill.done   { background: rgba(76,175,80,0.12); border-color: rgba(76,175,80,0.4); color: #81c784; }
+
+    /* ─── ERROR / LAST UPDATED ─── */
+    .error-msg {
+      display: none; background: rgba(192,57,43,0.14); border: 1px solid rgba(192,57,43,0.35);
+      border-radius: 6px; padding: 11px 16px; margin-bottom: 14px;
+      font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #e57373;
+    }
+    .error-msg.show { display: block; }
+    .last-upd {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--cream-muted);
+      text-align: center; margin-bottom: 14px;
+    }
+
+    /* ─── SEARCH / FILTER ─── */
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 180px;
+      background: var(--card); border: 1px solid var(--bord);
+      color: var(--cream); font-family: 'Inter', sans-serif; font-size: 0.83rem;
+      padding: 9px 14px; border-radius: 6px; outline: none;
+      transition: border-color 0.18s;
+    }
+    .search-input:focus { border-color: var(--gold); }
+    .search-input::placeholder { color: var(--cream-muted); }
+    .filter-sel {
+      background: var(--card); border: 1px solid var(--bord);
+      color: var(--cream); font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      padding: 9px 13px; border-radius: 6px; outline: none; cursor: pointer; min-width: 190px;
+    }
+    .filter-sel option { background: #1a3a2a; }
+
+    /* ─── PRIZE STRIP ─── */
+    .prize-strip { display: flex; gap: 10px; margin-bottom: 20px; }
+    .prize-card {
+      flex: 1; background: var(--card); border: 1px solid var(--bord);
+      border-radius: 8px; padding: 12px 14px; text-align: center;
+    }
+    .prize-card.g { border-color: rgba(201,168,76,0.45); background: rgba(201,168,76,0.07); }
+    .prize-card.s { border-color: rgba(155,168,181,0.4); background: rgba(155,168,181,0.06); }
+    .prize-card.b { border-color: rgba(205,127,50,0.4);  background: rgba(205,127,50,0.06); }
+    .prize-place { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream-muted); margin-bottom: 4px; }
+    .prize-amt   { font-family: 'DM Mono', monospace; font-size: 1.05rem; font-weight: 500; }
+    .prize-card.g .prize-amt { color: var(--gold); }
+    .prize-card.s .prize-amt { color: var(--silver); }
+    .prize-card.b .prize-amt { color: var(--bronze); }
+    .prize-holder { font-size: 0.68rem; color: var(--cream-muted); margin-top: 5px; min-height: 16px; }
+
+    /* ─── LEADERBOARD ─── */
+    .lb-wrap {
+      background: var(--card); border: 1px solid var(--bord);
+      border-radius: 10px; overflow: hidden; margin-bottom: 26px;
+    }
+    .lb-thead {
+      display: grid; grid-template-columns: 64px 1fr 90px 36px;
+      padding: 10px 18px; background: rgba(0,0,0,0.3);
+      border-bottom: 1px solid var(--bord);
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+    }
+    .lb-thead .th-score { text-align: right; }
+    .lb-row {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      cursor: pointer; transition: background 0.14s;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: var(--card-hover); }
+    .lb-row.r1 { background: rgba(201,168,76,0.06); }
+    .lb-row.r2 { background: rgba(155,168,181,0.04); }
+    .lb-row.r3 { background: rgba(205,127,50,0.04); }
+    .lb-main {
+      display: grid; grid-template-columns: 64px 1fr 90px 36px;
+      padding: 13px 18px; align-items: center;
+    }
+    .lb-pos {
+      font-family: 'DM Mono', monospace; font-size: 0.95rem; font-weight: 500; line-height: 1;
+    }
+    .r1 .lb-pos { color: var(--gold); }
+    .r2 .lb-pos { color: var(--silver); }
+    .r3 .lb-pos { color: var(--bronze); }
+    .lb-name-col { display: flex; flex-direction: column; gap: 4px; }
+    .lb-name { font-weight: 500; font-size: 0.9rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .prize-tag {
+      font-family: 'DM Mono', monospace; font-size: 0.58rem; font-weight: 500;
+      padding: 2px 7px; border-radius: 10px; white-space: nowrap;
+    }
+    .r1 .prize-tag { background: rgba(201,168,76,0.18); color: var(--gold); border: 1px solid var(--gold-dark); }
+    .r2 .prize-tag { background: rgba(155,168,181,0.18); color: var(--silver); border: 1px solid var(--silver); }
+    .r3 .prize-tag { background: rgba(205,127,50,0.18); color: var(--bronze); border: 1px solid var(--bronze); }
+    .lb-move {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem; display: flex; align-items: center; gap: 3px;
+    }
+    .move-up   { color: var(--green-acc); }
+    .move-down { color: var(--red); }
+    .move-same { color: var(--cream-muted); }
+    .lb-score { font-family: 'DM Mono', monospace; font-size: 1.05rem; font-weight: 500; color: var(--gold-light); text-align: right; }
+    .lb-chev  { text-align: right; color: var(--cream-muted); font-size: 0.75rem; transition: transform 0.2s; }
+    .lb-row.open .lb-chev { transform: rotate(180deg); }
+
+    /* Expanded detail */
+    .lb-detail { display: none; padding: 0 18px 16px; }
+    .lb-row.open .lb-detail { display: block; }
+    .detail-inner { border-top: 1px solid var(--bord); padding-top: 14px; }
+    .golfer-row {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+    }
+    .g-card {
+      background: rgba(0,0,0,0.22); border: 1px solid var(--bord); border-radius: 6px;
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .g-card-name { font-size: 0.8rem; line-height: 1.3; }
+    .g-card-pos  { font-family: 'DM Mono', monospace; font-size: 0.82rem; font-weight: 500; text-align: right; flex-shrink: 0; }
+    .g-card-pos.no-data { color: var(--cream-muted); }
+    .lb-score-detail {
+      margin-top: 10px;
+      font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--cream-muted);
+      display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    }
+    .lb-score-detail span { color: var(--gold-light); }
+
+    /* No results */
+    .no-results { text-align: center; padding: 40px 20px; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--cream-muted); }
+
+    /* ─── BOTTOM PANELS ─── */
+    .bottom-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 26px; }
+    @media (max-width: 720px) { .bottom-panels { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--bord); border-radius: 10px; padding: 18px;
+    }
+    .panel-title {
+      font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold);
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--bord);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-title .ico { font-size: 1rem; }
+
+    /* Spotlight */
+    .spot-row {
+      display: grid; grid-template-columns: 32px 1fr auto;
+      align-items: start; gap: 10px; padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .spot-row:last-child { border-bottom: none; }
+    .spot-pos { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--gold); font-weight: 500; text-align: center; padding-top: 1px; }
+    .spot-name { font-size: 0.82rem; }
+    .spot-picks { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--cream-muted); text-align: right; line-height: 1.6; max-width: 110px; }
+    .pick-chip {
+      display: inline-block; background: var(--gold-dim); color: var(--gold-light);
+      border: 1px solid rgba(201,168,76,0.25); border-radius: 10px; padding: 0 6px;
+      font-size: 0.58rem; margin: 1px; font-family: 'DM Mono', monospace;
+    }
+    .unpicked-chip {
+      display: inline-block; background: rgba(192,57,43,0.1); color: #e57373;
+      border: 1px solid rgba(192,57,43,0.25); border-radius: 10px; padding: 0 6px;
+      font-size: 0.58rem; font-family: 'DM Mono', monospace;
+    }
+
+    /* Cut Tracker */
+    .nodata-item {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--bord);
+      border-radius: 6px; padding: 9px 12px; margin-bottom: 7px;
+    }
+    .nodata-item:last-child { margin-bottom: 0; }
+    .nodata-golfer { font-size: 0.82rem; color: var(--cream-muted); margin-bottom: 3px; display: flex; align-items: center; gap: 7px; }
+    .nodata-tag { font-family: 'DM Mono', monospace; font-size: 0.6rem; background: rgba(255,255,255,0.06); color: var(--cream-muted); border: 1px solid var(--bord); padding: 1px 6px; border-radius: 3px; }
+    .nodata-affected { font-size: 0.7rem; color: var(--cream-muted); line-height: 1.5; opacity: 0.7; }
+    .nodata-none { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--cream-muted); text-align: center; padding: 20px 0; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center; padding: 20px 20px 30px;
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--cream-muted); border-top: 1px solid var(--bord);
+    }
+    footer a { color: var(--gold-dark); text-decoration: none; }
+
+    /* ─── LOADING OVERLAY ─── */
+    #loading {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(7,22,16,0.88); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+    }
+    #loading.show { display: flex; }
+    .spinner {
+      width: 38px; height: 38px; border: 3px solid var(--bord);
+      border-top-color: var(--gold); border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .load-txt { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--gold); letter-spacing: 0.1em; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 580px) {
+      .lb-thead, .lb-main { grid-template-columns: 52px 1fr 76px 28px; padding-left: 12px; padding-right: 12px; }
+      .prize-strip { flex-direction: column; }
+      .header-title { font-size: 1.2rem; }
+    }
+    @media (max-width: 420px) {
+      .golfer-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Shimmer placeholder */
+    .shimmer-row { padding: 16px 18px; }
+    .shimmer-line {
+      height: 14px; border-radius: 4px; margin-bottom: 6px;
+      background: linear-gradient(90deg, var(--card) 25%, rgba(255,255,255,0.07) 50%, var(--card) 75%);
+      background-size: 200% 100%; animation: shim 1.4s infinite;
+    }
+    @keyframes shim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Pot total */
+    .pot-total {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--cream-muted);
+      text-align: center; margin-bottom: 8px; letter-spacing: 0.06em;
+    }
+    .pot-total span { color: var(--gold); font-weight: 500; }
+
+    /* Section heading */
+    .sec-head {
+      font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--gold);
+      margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .sec-head::after {
+      content: ''; flex: 1; height: 1px; background: var(--bord);
+    }
+
+    /* refresh countdown */
+    #countdown { color: var(--gold-light); }
+
+    /* ─── CONNECTION STATUS CARD ─── */
+    .conn-card {
+      border-radius: 8px; padding: 14px 18px; margin-bottom: 16px;
+      font-family: 'DM Mono', monospace; font-size: 0.75rem; line-height: 1.7;
+      display: none;
+    }
+    .conn-card.show { display: block; }
+    .conn-card.ok   { background: rgba(76,175,80,0.1);  border: 1px solid rgba(76,175,80,0.35);  color: #a5d6a7; }
+    .conn-card.warn { background: rgba(255,193,7,0.1);  border: 1px solid rgba(255,193,7,0.35);  color: #ffe082; }
+    .conn-card.err  { background: rgba(192,57,43,0.12); border: 1px solid rgba(192,57,43,0.4);   color: #ef9a9a; }
+    .conn-card .conn-head { font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
+    .conn-card .conn-steps { margin-top: 8px; padding-left: 12px; opacity: 0.85; }
+    .conn-card .conn-steps li { margin-bottom: 3px; }
+    .conn-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .conn-btn {
+      background: transparent; border: 1px solid currentColor; color: inherit;
+      font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.06em;
+      padding: 5px 12px; border-radius: 4px; cursor: pointer; opacity: 0.85;
+    }
+    .conn-btn:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="load-txt">FETCHING LIVE DATA…</div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-eyebrow">Augusta National · April 2026</div>
+      <div class="header-title">⛳ Masters Fantasy Pool 2026</div>
+    </div>
+    <div class="header-controls">
+      <div class="live-pill">
+        <div class="live-dot"></div>
+        <span>LIVE · Refresh in <span id="countdown">5:00</span></span>
+      </div>
+      <button class="btn" id="refreshBtn" onclick="manualRefresh()">↻ Refresh</button>
+      <button class="btn muted" id="muteBtn" onclick="toggleMute()" title="Play the Masters theme">♪ Play Theme</button>
+    </div>
+  </div>
+</header>
+
+<!-- Stats Ticker -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- Main Container -->
+<div class="container">
+
+  <!-- Round Progress -->
+  <div class="round-bar" id="roundBar">
+    <div class="round-left">
+      <div class="round-badge" id="roundBadge">R2</div>
+      <div class="round-meta" id="roundMeta">Friday, April 10, 2026<br>In Progress</div>
+    </div>
+    <div class="round-pills">
+      <div class="rpill" id="rp1">R1</div>
+      <div class="rpill" id="rp2">R2</div>
+      <div class="rpill" id="rp3">R3</div>
+      <div class="rpill" id="rp4">R4</div>
+    </div>
+  </div>
+
+  <!-- Error Banner -->
+  <div class="error-msg" id="errorMsg">
+    ⚠ <strong>Could not load live data.</strong>
+    Check: (1) Internet connection is on · (2) The Google Sheet is published publicly:
+    <em>File → Share → Publish to web → Publish</em> · (3) The sheet sharing is set to "Anyone with the link".<br>
+    <span id="errorDetail" style="opacity:0.7;font-size:0.65rem"></span>
+  </div>
+
+  <!-- Last Updated -->
+  <div class="last-upd" id="lastUpdated">Fetching live data…</div>
+
+  <!-- Search / Filter -->
+  <div class="search-row">
+    <input class="search-input" id="searchInput" type="text" placeholder="🔍 Search punter name…" oninput="applyFilters()">
+    <select class="filter-sel" id="golferFilter" onchange="applyFilters()">
+      <option value="">All Golfers</option>
+    </select>
+  </div>
+
+  <!-- Prize Strip -->
+  <div class="pot-total">Total Pot: <span>R14,800</span></div>
+  <div class="prize-strip">
+    <div class="prize-card g">
+      <div class="prize-place">🥇 1st Place</div>
+      <div class="prize-amt">R8,500</div>
+      <div class="prize-holder" id="p1holder">—</div>
+    </div>
+    <div class="prize-card s">
+      <div class="prize-place">🥈 2nd Place</div>
+      <div class="prize-amt">R4,000</div>
+      <div class="prize-holder" id="p2holder">—</div>
+    </div>
+    <div class="prize-card b">
+      <div class="prize-place">🥉 3rd Place</div>
+      <div class="prize-amt">R2,300</div>
+      <div class="prize-holder" id="p3holder">—</div>
+    </div>
+  </div>
+
+  <!-- Connection Status Card -->
+  <div class="conn-card" id="connCard">
+    <div class="conn-head" id="connHead"></div>
+    <div id="connDetail"></div>
+    <div class="conn-btns" id="connBtns"></div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="sec-head">🏆 Fantasy Leaderboard</div>
+  <div class="lb-wrap">
+    <div class="lb-thead">
+      <div>POS</div><div>PUNTER</div><div class="th-score">SCORE</div><div></div>
+    </div>
+    <div id="lbBody">
+      <!-- shimmer placeholders -->
+      <div class="shimmer-row"><div class="shimmer-line" style="width:30%"></div><div class="shimmer-line" style="width:60%"></div></div>
+      <div class="shimmer-row"><div class="shimmer-line" style="width:25%"></div><div class="shimmer-line" style="width:55%"></div></div>
+      <div class="shimmer-row"><div class="shimmer-line" style="width:28%"></div><div class="shimmer-line" style="width:50%"></div></div>
+    </div>
+  </div>
+
+  <!-- Bottom Panels -->
+  <div class="bottom-panels">
+    <!-- Golfer Spotlight -->
+    <div class="panel">
+      <div class="panel-title"><span class="ico">🎯</span> Golfer Spotlight – Top 10</div>
+      <div id="spotlightBody"><div class="no-results">Loading…</div></div>
+    </div>
+    <!-- Cut Tracker -->
+    <div class="panel">
+      <div class="panel-title"><span class="ico">⏳</span> No Position Yet</div>
+      <div id="cutBody"><div class="nodata-none">Loading…</div></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Debug Panel (hidden; toggle with Shift+D) -->
+<div id="debugPanel" style="display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#071610;border-top:2px solid #c9a84c;padding:16px 20px;z-index:999;
+  max-height:45vh;overflow-y:auto;font-family:'DM Mono',monospace;font-size:0.68rem;color:#f0ebe0;">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+    <span style="color:#c9a84c;letter-spacing:0.1em">⛳ DEBUG — RAW SHEET DATA</span>
+    <button onclick="document.getElementById('debugPanel').style.display='none'"
+      style="background:transparent;border:1px solid #c9a84c;color:#c9a84c;
+      font-family:inherit;font-size:0.65rem;padding:3px 10px;cursor:pointer;border-radius:3px">✕ Close</button>
+  </div>
+  <div id="debugContent" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 20px;"></div>
+  <div style="margin-top:10px;color:#9a9282">Press Shift+D to toggle · Unmatched names shown in red</div>
+</div>
+
+<footer>
+  Masters 2026 Fantasy Pool · R14,800 Total Pot · Data refreshes every 5 minutes<br>
+  <span style="opacity:0.5;font-size:0.58rem">This is an unofficial fan pool. Not affiliated with Augusta National Golf Club.</span>
+</footer>
+
+<script>
+/* =====================================================================
+   CONFIGURATION
+   ===================================================================== */
+// Published Google Sheet
+const PUBLISHED_ID  = '2PACX-1vTZflsBF7-NDLsSOvN0HwlEOo-KCvRP__OFRYKJxHAvZ29dRGtf6wiriJGcd_naCu_hgxvLBtU1GH4J';
+const SHEET_GID     = '1909902941';
+const ORIG_SHEET_ID = '1ZAnseKOxIdgTAHX0xcfXIrtDtGPB8o09lrYwk8FxvG0'; // original ID for gviz JSONP fallback
+const CSV_URL       = `https://docs.google.com/spreadsheets/d/e/${PUBLISHED_ID}/pub?output=csv&gid=${SHEET_GID}`;
+const GVIZ_URL      = `https://docs.google.com/spreadsheets/d/${ORIG_SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+const REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes
+const PRIZES = ['R8,500', 'R4,000', 'R2,300'];
+
+/* =====================================================================
+   PUNTER PICKS (hardcoded)
+   ===================================================================== */
+const PICKS = {
+  'Aidan':               ['Collin Morikawa','Justin Rose','Scottie Scheffler','Xander Schauffele'],
+  'Alex':                ['Cameron Young','Jon Rahm','Jordan Spieth','Patrick Reed'],
+  'Amy Entwisle':        ['Akshay Bhatia','Bryson DeChambeau','Collin Morikawa','Ludvig Åberg'],
+  'Andrew Kennedy':      ['Jon Rahm','Nicolai Højgaard','Viktor Hovland','Xander Schauffele'],
+  'Anton':               ['Min Woo Lee','Robert MacIntyre','Scottie Scheffler','Xander Schauffele'],
+  'B Royce':             ['Justin Rose','Ludvig Åberg','Matt Fitzpatrick','Shane Lowry'],
+  'Ben Gamble':          ['Justin Rose','Ludvig Åberg','Patrick Reed','Scottie Scheffler'],
+  'Benji':               ['Justin Rose','Ludvig Åberg','Robert MacIntyre','Xander Schauffele'],
+  'Big Vern':            ['Cameron Young','Patrick Reed','Rory McIlroy','Russell Henley'],
+  'Brenda Entwisle':     ['Collin Morikawa','Justin Rose','Ludvig Åberg','Rory McIlroy'],
+  'Carl Van Der Linde':  ['Corey Conners','Justin Rose','Ludvig Åberg','Scottie Scheffler'],
+  'Carmel':              ['Alex Noren','Justin Rose','Sepp Straka','Tommy Fleetwood'],
+  'Celeste Munitz':      ['Cameron Young','Justin Rose','Patrick Reed','Xander Schauffele'],
+  'Chubby':              ['Jon Rahm','Justin Rose','Min Woo Lee','Xander Schauffele'],
+  'Clive Calil':         ['Corey Conners','Jon Rahm','Rory McIlroy','Sepp Straka'],
+  'Connor Entwisle':     ['Bryson DeChambeau','Ludvig Åberg','Min Woo Lee','Viktor Hovland'],
+  'Connor MacNaughton':  ['Justin Rose','Patrick Reed','Rory McIlroy','Scottie Scheffler'],
+  'Cornel Watson':       ['Akshay Bhatia','Bryson DeChambeau','Justin Rose','Ludvig Åberg'],
+  'Craig Aiken':         ['Ludvig Åberg','Patrick Reed','Scottie Scheffler','Viktor Hovland'],
+  'Craig Christie':      ['Bryson DeChambeau','Patrick Reed','Russell Henley','Xander Schauffele'],
+  'Craig Henkel':        ['Jon Rahm','Patrick Reed','Robert MacIntyre','Rory McIlroy'],
+  'Cuan Van Der Linda':  ['Brooks Koepka','Bryson DeChambeau','Jordan Spieth','Rory McIlroy'],
+  'Dave Abdo':           ['Jon Rahm','Jordan Spieth','Tommy Fleetwood','Viktor Hovland'],
+  'David Entwisle':      ['Akshay Bhatia','Gary Woodland','Ludvig Åberg','Matt Fitzpatrick'],
+  'David Von Hirschberg':['Jason Day','Jon Rahm','Justin Rose','Xander Schauffele'],
+  'Denise Von Hirschberg':['Jordan Spieth','Scottie Scheffler','Shane Lowry','Tommy Fleetwood'],
+  'Edwin Le Roux':       ['Bryson DeChambeau','Collin Morikawa','Justin Rose','Rory McIlroy'],
+  'Elian Wiener':        ['Bryson DeChambeau','Collin Morikawa','Justin Rose','Tommy Fleetwood'],
+  'Erin Brammer':        ['Jon Rahm','Min Woo Lee','Robert MacIntyre','Rory McIlroy'],
+  'Francis':             ['Bryson DeChambeau','Collin Morikawa','J.J. Spaun','Scottie Scheffler'],
+  'Georgette Parry':     ['Cameron Young','Justin Rose','Ludvig Åberg','Patrick Reed'],
+  'Gert':                ['Collin Morikawa','Jon Rahm','Patrick Reed','Rory McIlroy'],
+  'Greg Henkel':         ['Bryson DeChambeau','J.J. Spaun','Justin Rose','Rory McIlroy'],
+  'HD':                  ['Corey Conners','Min Woo Lee','Tommy Fleetwood','Xander Schauffele'],
+  'Henri Le Roux':       ['Ludvig Åberg','Min Woo Lee','Robert MacIntyre','Scottie Scheffler'],
+  'Hugo':                ['Akshay Bhatia','Bryson DeChambeau','Justin Rose','Xander Schauffele'],
+  'Jaap Muller':         ['Jon Rahm','Ludvig Åberg','Robert MacIntyre','Viktor Hovland'],
+  'Jack Van Der Merwe':  ['Bryson DeChambeau','Cameron Smith','Justin Rose','Ludvig Åberg'],
+  'Jacob Zive':          ['Jacob Bridgeman','Justin Rose','Rory McIlroy','Scottie Scheffler'],
+  'James Godwin':        ['Bryson DeChambeau','Justin Rose','Robert MacIntyre','Rory McIlroy'],
+  'Jan Grundlingh':      ['Bryson DeChambeau','Cameron Young','Collin Morikawa','Viktor Hovland'],
+  'Joe Grundlingh':      ['Justin Rose','Patrick Reed','Scottie Scheffler','Xander Schauffele'],
+  'John Hindley':        ['Bryson DeChambeau','Justin Rose','Tommy Fleetwood','Tyrrell Hatton'],
+  'Josh Beart':          ['Justin Rose','Max Homa','Robert MacIntyre','Scottie Scheffler'],
+  'Jurrien Muller':      ['Bryson DeChambeau','Justin Rose','Ludvig Åberg','Robert MacIntyre'],
+  'Kenny':               ['Bryson DeChambeau','Justin Rose','Matt Fitzpatrick','Robert MacIntyre'],
+  'Lorrayne MacNaughton':['Brooks Koepka','Cameron Smith','Ludvig Åberg','Scottie Scheffler'],
+  'Louis Zive':          ['Bryson DeChambeau','Ludvig Åberg','Patrick Reed','Robert MacIntyre'],
+  'Ludwyn':              ['Bryson DeChambeau','J.J. Spaun','Justin Rose','Tommy Fleetwood'],
+  'Mark Rieth':          ['Chris Gotterup','Justin Rose','Rory McIlroy','Xander Schauffele'],
+  'Mark Veitch':         ['Akshay Bhatia','Justin Rose','Scottie Scheffler','Xander Schauffele'],
+  'Marray Von Hirschberg':['Bryson DeChambeau','Justin Rose','Rory McIlroy','Viktor Hovland'],
+  'Mike Powell':         ['Collin Morikawa','Robert MacIntyre','Scottie Scheffler','Tommy Fleetwood'],
+  'Morris Munitz':       ['Bryson DeChambeau','Justin Rose','Patrick Reed','Xander Schauffele'],
+  'Neil Retief':         ['Akshay Bhatia','Bryson DeChambeau','Ludvig Åberg','Robert MacIntyre'],
+  'Nic Minnie':          ['Corey Conners','Scottie Scheffler','Shane Lowry','Xander Schauffele'],
+  'Nick Parry':          ['Bryson DeChambeau','J.J. Spaun','Justin Rose','Tommy Fleetwood'],
+  'No-Ball':             ['Brooks Koepka','Chris Gotterup','Matt Fitzpatrick','Scottie Scheffler'],
+  'Ol Godwin':           ['Bryson DeChambeau','Min Woo Lee','Rory McIlroy','Wyndham Clark'],
+  'Pro':                 ['Ludvig Åberg','Patrick Reed','Robert MacIntyre','Scottie Scheffler'],
+  'Richard Powell':      ['Patrick Reed','Scottie Scheffler','Tommy Fleetwood','Viktor Hovland'],
+  'Rigardt':             ['Jon Rahm','Jordan Spieth','Justin Rose','Xander Schauffele'],
+  'Simon Fabricius':     ['Justin Rose','Robert MacIntyre','Rory McIlroy','Scottie Scheffler'],
+  'Skollie':             ['Jon Rahm','Justin Rose','Robert MacIntyre','Rory McIlroy'],
+  'Stephen MacNaughton': ['Jon Rahm','Justin Rose','Robert MacIntyre','Tommy Fleetwood'],
+  'Steve James':         ['J.J. Spaun','Ludvig Åberg','Patrick Reed','Xander Schauffele'],
+  'Steven':              ['Justin Rose','Ludvig Åberg','Robert MacIntyre','Tommy Fleetwood'],
+  'Tatum MacNaughton':   ['Jon Rahm','Justin Rose','Rory McIlroy','Viktor Hovland'],
+  'Thys Van Wyk':        ['Akshay Bhatia','Justin Rose','Rory McIlroy','Scottie Scheffler'],
+  'Tim Ferguson':        ['Justin Rose','Matt Fitzpatrick','Robert MacIntyre','Scottie Scheffler'],
+  'Tim Kenyon':          ['Brooks Koepka','Bryson DeChambeau','Hideki Matsuyama','Justin Thomas'],
+  'Travis':              ['Cameron Young','Jon Rahm','Robert MacIntyre','Si Woo Kim'],
+  'Udo':                 ['Bryson DeChambeau','Justin Rose','Ludvig Åberg','Patrick Reed'],
+  'Waynie':              ['Bryson DeChambeau','Justin Rose','Ludvig Åberg','Patrick Reed'],
+};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let golferData   = {};       // name → position (number | null)
+let leaderboard  = [];       // sorted punter entries
+let prevLB       = null;     // previous leaderboard for movement
+let lastFetch    = null;
+let countdownSec = 300;
+let countdownTmr = null;
+let refreshTmr   = null;
+let isMuted      = false;
+let audioCtx      = null;
+let masterGain    = null;
+let melodyPlayed  = false;   // has the theme been triggered yet?
+
+/* =====================================================================
+   GOLFER PICK COUNTS (pre-computed)
+   ===================================================================== */
+const PICK_COUNTS = {};
+const ALL_PICKED  = new Set();
+Object.values(PICKS).forEach(picks => {
+  picks.forEach(g => {
+    PICK_COUNTS[g] = (PICK_COUNTS[g] || 0) + 1;
+    ALL_PICKED.add(g);
+  });
+});
+
+/* =====================================================================
+   AUDIO — Masters Fanfare (Web Audio API synthesis)
+   ===================================================================== */
+// Note frequencies (Hz)
+const F = {
+  G3:196.00, A3:220.00, B3:246.94,
+  C4:261.63, D4:293.66, E4:329.63, Fsh4:369.99, G4:392.00, A4:440.00, B4:493.88,
+  C5:523.25, D5:587.33, E5:659.25, Fsh5:739.99, G5:783.99,
+};
+
+// A Call to Masters — opening fanfare approximation in G major
+const MELODY = [
+  // Bar 1 — rising fanfare G B D G
+  [F.G4, 0.32, 0.04], [F.B4, 0.32, 0.04], [F.D5, 0.32, 0.04], [F.G5, 0.65, 0.08],
+  // Bar 2 — descend F# E D
+  [F.Fsh5, 0.28, 0.04], [F.E5, 0.28, 0.04], [F.D5, 0.55, 0.08],
+  // Bar 3 — B D E G
+  [F.B4, 0.28, 0.04], [F.D5, 0.28, 0.04], [F.E5, 0.28, 0.04], [F.G5, 0.75, 0.12],
+  // Bar 4 — descend to tonic
+  [F.E5, 0.28, 0.04], [F.D5, 0.28, 0.04], [F.B4, 0.42, 0.06],
+  [F.G4, 0.32, 0.04], [F.Fsh4, 0.24, 0.04], [F.G4, 0.24, 0.04],
+  [F.A4, 0.28, 0.04], [F.B4, 0.80, 0.15],
+  // Bar 5 — secondary theme
+  [F.G5, 0.42, 0.04], [F.E5, 0.28, 0.04], [F.D5, 0.28, 0.04], [F.B4, 0.28, 0.04],
+  [F.G4, 0.90, 0.15],
+  // Final cadence
+  [F.D5, 0.28, 0.04], [F.G5, 0.28, 0.04], [F.Fsh5, 0.28, 0.04],
+  [F.E5, 0.28, 0.04], [F.D5, 0.55, 0.06],
+  [F.G4, 0.28, 0.04], [F.B4, 0.28, 0.04], [F.D5, 0.28, 0.04], [F.G5, 1.20, 0],
+];
+
+function initAudio() {
+  // Must only be called from inside a user gesture handler
+  if (audioCtx) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return;
+  }
+  audioCtx   = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.45;
+  masterGain.connect(audioCtx.destination);
+}
+
+function playNote(freq, start, dur) {
+  // Main oscillator (triangle — warm, horn-like)
+  const osc1 = audioCtx.createOscillator();
+  const g1   = audioCtx.createGain();
+  osc1.type = 'triangle';
+  osc1.frequency.value = freq;
+  osc1.connect(g1); g1.connect(masterGain);
+  // Sub octave for body
+  const osc2 = audioCtx.createOscillator();
+  const g2   = audioCtx.createGain();
+  osc2.type = 'sine';
+  osc2.frequency.value = freq / 2;
+  osc2.connect(g2); g2.connect(masterGain);
+  // Envelope
+  const atk = 0.06, rel = 0.12;
+  g1.gain.setValueAtTime(0, start);
+  g1.gain.linearRampToValueAtTime(0.55, start + atk);
+  g1.gain.setValueAtTime(0.55, start + dur - rel);
+  g1.gain.linearRampToValueAtTime(0, start + dur);
+  g2.gain.setValueAtTime(0, start);
+  g2.gain.linearRampToValueAtTime(0.18, start + atk);
+  g2.gain.setValueAtTime(0.18, start + dur - rel);
+  g2.gain.linearRampToValueAtTime(0, start + dur);
+  osc1.start(start); osc1.stop(start + dur + 0.05);
+  osc2.start(start); osc2.stop(start + dur + 0.05);
+}
+
+function playMastersMelody() {
+  // initAudio() must be called inside a user-gesture handler upstream
+  if (!audioCtx) return;
+  if (isMuted) return;
+  let t = audioCtx.currentTime + 0.2;
+  MELODY.forEach(([freq, dur, gap]) => {
+    playNote(freq, t, dur);
+    t += dur + gap;
+  });
+}
+
+function toggleMute() {
+  const btn = document.getElementById('muteBtn');
+
+  if (!melodyPlayed) {
+    // First click — create AudioContext (this IS the user gesture) and play
+    melodyPlayed = true;
+    isMuted = false;
+    initAudio();          // safe here: we're inside a click handler
+    playMastersMelody();
+    btn.textContent = '♪ Mute';
+    btn.classList.remove('muted');
+    return;
+  }
+
+  // Subsequent clicks — toggle mute
+  isMuted = !isMuted;
+  if (masterGain) masterGain.gain.value = isMuted ? 0 : 0.45;
+  if (!isMuted) playMastersMelody();   // replay theme on unmute
+  btn.textContent = isMuted ? '♪ Play' : '♪ Mute';
+  btn.classList.toggle('muted', isMuted);
+}
+
+/* =====================================================================
+   CSV PARSING
+   Published Google Sheets expose a ?output=csv endpoint with full
+   CORS headers (Access-Control-Allow-Origin: *), so plain fetch()
+   works from any context including file:// and hosted servers.
+   ===================================================================== */
+
+// Parse a position value from the sheet.
+// Handles: "T5" → 5, "T20" → 20, "1" → 1, "CUT"/"MC"/"WD"/""  → null
+function parsePos(raw) {
+  if (raw === null || raw === undefined) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  // Strip any leading non-digit characters (e.g. "T" for tied, "E" for even)
+  const num = s.replace(/^[A-Za-z]+/, '');
+  if (num === '' || !isFinite(Number(num))) return null;
+  return Number(num);
+}
+
+// Splits one CSV line respecting quoted fields
+function splitCSVLine(line) {
+  const result = [];
+  let inQuote = false, cell = '';
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuote && line[i + 1] === '"') { cell += '"'; i++; } // escaped quote
+      else inQuote = !inQuote;
+    } else if (ch === ',' && !inQuote) {
+      result.push(cell.trim()); cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  result.push(cell.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) throw new Error('Sheet returned fewer than 2 rows — may be empty.');
+
+  const headers = splitCSVLine(lines[0]).map(h => h.toLowerCase());
+  let playerCol = 0, posCol = 1;
+  headers.forEach((h, i) => {
+    if (h.includes('player') || h.includes('name') || h.includes('golfer')) playerCol = i;
+    if (h.includes('pos')) posCol = i;
+  });
+
+  console.log('[Masters Pool] CSV headers:', headers, '→ player col:', playerCol, 'pos col:', posCol);
+
+  const data = {};
+  for (let i = 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    const name = (cols[playerCol] || '').trim();
+    const raw  = (cols[posCol]    || '').trim();
+    if (!name) continue;
+    data[name] = parsePos(raw);
+  }
+
+  console.log(`[Masters Pool] Parsed ${Object.keys(data).length} golfers:`, data);
+  return data;
+}
+
+/* =====================================================================
+   DATA FETCHING
+   Strategy 1 — fetch() with published CSV (fast; works on http/https hosts)
+   Strategy 2 — JSONP via <script> tag (fallback; works from file:// too,
+                 since script tags bypass CORS entirely)
+   ===================================================================== */
+
+// --- Strategy 1: fetch CSV ---
+async function fetchCSV() {
+  const res = await fetch(CSV_URL + '&t=' + Date.now(), { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status} — ${res.statusText}`);
+  const text = await res.text();
+  if (!text.trim()) throw new Error('Empty CSV response');
+  return parseCSV(text);
+}
+
+// --- Strategy 2: JSONP using gviz endpoint (published sheet) ---
+function fetchJSONP() {
+  return new Promise((resolve, reject) => {
+    let script;
+    const cleanup = () => {
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error(
+        'Both fetch() and JSONP timed out after 15 s.\n' +
+        'Confirm the sheet is published: File → Share → Publish to web.'
+      ));
+    }, 15000);
+
+    // gviz with tqx=out:json always calls google.visualization.Query.setResponse()
+    const g = window.google = window.google || {};
+    const v = g.visualization = g.visualization || {};
+    const Q = v.Query = v.Query || {};
+    const prev = Q.setResponse;
+
+    Q.setResponse = function (response) {
+      clearTimeout(timer);
+      cleanup();
+      Q.setResponse = prev;
+
+      if (!response || response.status !== 'ok') {
+        const msg = (response && response.errors || [])
+          .map(e => e.detailed_message || e.message).join('; ') || 'Unknown sheet error';
+        reject(new Error('Sheet error: ' + msg));
+        return;
+      }
+      try { resolve(parseGvizTable(response.table)); }
+      catch (e) { reject(e); }
+    };
+
+    script = document.createElement('script');
+    script.src = GVIZ_URL + '&t=' + Date.now();
+    script.onerror = () => {
+      clearTimeout(timer); cleanup();
+      reject(new Error('JSONP script failed to load.'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+// Parse the gviz table format (used by JSONP fallback)
+function parseGvizTable(table) {
+  const { cols = [], rows = [] } = table;
+  let playerCol = 0, posCol = 1;
+  cols.forEach((c, i) => {
+    const lbl = (c.label || c.id || '').toLowerCase();
+    if (lbl.includes('player') || lbl.includes('name') || lbl.includes('golfer')) playerCol = i;
+    if (lbl.includes('pos')) posCol = i;
+  });
+  const data = {};
+  rows.forEach(row => {
+    if (!row.c) return;
+    const nc = row.c[playerCol], pc = row.c[posCol];
+    if (!nc || nc.v == null) return;
+    const name = String(nc.v).trim();
+    const raw  = pc ? pc.v : null;
+    if (name) data[name] = parsePos(raw);
+  });
+  console.log(`[Masters Pool] JSONP loaded ${Object.keys(data).length} golfers`, data);
+  return data;
+}
+
+// --- Main entry: try fetch, fall back to JSONP ---
+async function fetchData() {
+  try {
+    const data = await fetchCSV();
+    console.log('[Masters Pool] ✓ CSV fetch succeeded');
+    return data;
+  } catch (csvErr) {
+    console.warn('[Masters Pool] CSV fetch failed (' + csvErr.message + '), trying JSONP…');
+    return fetchJSONP(); // throws if this also fails
+  }
+}
+
+/* =====================================================================
+   NAME NORMALISATION
+   Strips diacritics (Å→A, ø→o, etc.), dots, apostrophes, extra spaces
+   so that sheet names like "Ludvig Aberg" match "Ludvig Åberg", etc.
+   ===================================================================== */
+function normName(s) {
+  return String(s)
+    .normalize('NFD')                    // decompose accented chars
+    .replace(/[\u0300-\u036f]/g, '')     // drop combining diacritical marks
+    .replace(/[.\-'',]/g, '')            // drop punctuation
+    .replace(/\s+/g, ' ')               // collapse whitespace
+    .trim()
+    .toLowerCase();
+}
+
+// Build a normalised → {original, pos} lookup, rebuilt each fetch
+let normDataMap = {};
+function buildNormMap(gData) {
+  normDataMap = {};
+  Object.entries(gData).forEach(([k, v]) => {
+    normDataMap[normName(k)] = { original: k, pos: v };
+  });
+}
+
+function lookupPos(golfer, gData) {
+  // 1. Exact match
+  if (golfer in gData) return gData[golfer];
+  // 2. Case-insensitive
+  const lo = golfer.toLowerCase();
+  const ciKey = Object.keys(gData).find(k => k.toLowerCase() === lo);
+  if (ciKey !== undefined) return gData[ciKey];
+  // 3. Normalised (strips accents, punctuation)
+  const norm = normName(golfer);
+  const entry = normDataMap[norm];
+  if (entry !== undefined) return entry.pos;
+  // 4. Not found — log it once
+  if (!lookupPos._warned) lookupPos._warned = {};
+  if (!lookupPos._warned[golfer]) {
+    console.warn(`[Masters Pool] NO MATCH for "${golfer}". Sheet keys sample:`,
+      Object.keys(gData).slice(0, 8));
+    lookupPos._warned[golfer] = true;
+  }
+  return undefined;
+}
+
+/* =====================================================================
+   SCORING
+   ===================================================================== */
+function scorePunter(picks, gData) {
+  let total = 0;
+  const details = picks.map(golfer => {
+    const raw     = lookupPos(golfer, gData);
+    // hasData = we found a numeric position in the sheet
+    const hasData = raw !== null && raw !== undefined;
+    const score   = hasData ? raw : 0;   // 0 contribution if no position yet
+    total += score;
+    return { golfer, pos: hasData ? raw : null, hasData, score };
+  });
+  return { total, details };
+}
+
+function buildLeaderboard(gData) {
+  const entries = Object.entries(PICKS).map(([name, picks]) => {
+    const { total, details } = scorePunter(picks, gData);
+    return { name, score: total, details };
+  });
+  entries.sort((a, b) => a.score - b.score || a.name.localeCompare(b.name));
+
+  // Assign positions with tie detection
+  let i = 0;
+  while (i < entries.length) {
+    let j = i;
+    while (j < entries.length && entries[j].score === entries[i].score) j++;
+    const pos = i + 1, tied = (j - i) > 1;
+    for (let k = i; k < j; k++) {
+      entries[k].rank     = pos;
+      entries[k].tied     = tied;
+      entries[k].posLabel = tied ? `T${pos}` : `${pos}`;
+    }
+    i = j;
+  }
+
+  // Movement vs previous
+  if (prevLB && prevLB.length) {
+    entries.forEach(e => {
+      const prev = prevLB.find(p => p.name === e.name);
+      e.movement = prev ? prev.rank - e.rank : 0;
+    });
+  } else {
+    entries.forEach(e => e.movement = 0);
+  }
+
+  return entries;
+}
+
+/* =====================================================================
+   STATS COMPUTATION
+   ===================================================================== */
+function computeStats(lb, gData) {
+  // 1. Most picked golfer
+  const topPick = Object.entries(PICK_COUNTS).sort((a,b) => b[1]-a[1])[0];
+
+  // 2. Biggest mover
+  let biggestMover = null, maxMove = 0;
+  lb.forEach(e => {
+    if (Math.abs(e.movement) > Math.abs(maxMove)) { maxMove = e.movement; biggestMover = e; }
+  });
+
+  // 3. Closest challenger
+  const gap = lb.length > 1 ? lb[1].score - lb[0].score : 0;
+
+  // 4. Most unlucky — good position but not picked by anyone
+  const unpicked = Object.entries(gData)
+    .filter(([n, p]) => !ALL_PICKED.has(n) && p !== null && p <= 15)
+    .sort((a,b) => a[1]-b[1]);
+
+  // 5. Most popular pick in top 10
+  const hotPick = Object.entries(PICK_COUNTS)
+    .filter(([n]) => gData[n] !== null && gData[n] !== undefined && gData[n] <= 10)
+    .sort((a,b) => b[1]-a[1])[0];
+
+  // 6. Projected winner (current leader)
+  const leader = lb[0];
+
+  return { topPick, biggestMover, maxMove, gap, unpicked: unpicked[0], hotPick, leader };
+}
+
+/* =====================================================================
+   TICKER RENDERING
+   ===================================================================== */
+function renderTicker(stats) {
+  const { topPick, biggestMover, maxMove, gap, unpicked, hotPick, leader } = stats;
+  const items = [];
+
+  if (topPick)      items.push(['MOST PICKED', `${topPick[0]} · ${topPick[1]} punters`]);
+  if (biggestMover && maxMove !== 0) {
+    const dir = maxMove > 0 ? `▲${maxMove}` : `▼${Math.abs(maxMove)}`;
+    items.push(['BIGGEST MOVER', `${biggestMover.name} ${dir} places`]);
+  }
+  if (leader)       items.push(['LEADING', `${leader.name} · Score ${leader.score}`]);
+  if (gap > 0 && leaderboard[1]) items.push(['GAP TO LEADER', `${leaderboard[1].name} is ${gap} pts behind`]);
+  if (unpicked)     items.push(['UNLUCKY MISS', `${unpicked[0]} (pos ${unpicked[1]}) — not picked by anyone!`]);
+  if (hotPick)      items.push(['HOT PICK', `${hotPick[0]} in top 10 · ${hotPick[1]} punters`]);
+  if (leader)       items.push(['PROJECTED WINNER', `${leader.name} with score ${leader.score}`]);
+  items.push(['PRIZE POT', 'R14,800 total · 1st: R8,500 · 2nd: R4,000 · 3rd: R2,300']);
+
+  const make = arr => arr.map(([lbl, val]) =>
+    `<span class="tick-item"><span class="tick-lbl">${lbl}</span><span class="tick-val">${val}</span></span><span class="tick-sep">◆</span>`
+  ).join('');
+  const html = make(items) + make(items); // double for seamless loop
+  document.getElementById('tickerTrack').innerHTML = html;
+}
+
+/* =====================================================================
+   ROUND PROGRESS
+   ===================================================================== */
+function renderRound() {
+  const now  = new Date();
+  const d    = now.getDate(), m = now.getMonth(), y = now.getFullYear();
+  // Masters 2026: Apr 9–13
+  let round = 1, status = 'upcoming';
+  if (y === 2026 && m === 3) {
+    if (d === 9)       { round = 1; status = 'in-progress'; }
+    else if (d === 10) { round = 2; status = 'in-progress'; }
+    else if (d === 11) { round = 3; status = 'in-progress'; }
+    else if (d >= 12)  { round = 4; status = 'in-progress'; }
+    else               { round = 1; status = 'upcoming'; }
+  }
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const mons = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('roundBadge').textContent = `R${round}`;
+  document.getElementById('roundMeta').innerHTML = `${days[now.getDay()]}, ${mons[m]} ${d}, ${y}<br>${status === 'in-progress' ? '⛳ In Progress' : status === 'upcoming' ? 'Upcoming' : 'Complete'}`;
+  for (let r = 1; r <= 4; r++) {
+    const el = document.getElementById(`rp${r}`);
+    el.classList.remove('active','done');
+    if (r < round)      el.classList.add('done');
+    else if (r === round) el.classList.add('active');
+  }
+}
+
+/* =====================================================================
+   LEADERBOARD RENDERING
+   ===================================================================== */
+let currentFiltered = [];
+
+function renderLeaderboard(lb) {
+  currentFiltered = applyFiltersToData(lb);
+  renderFilteredLB(currentFiltered);
+}
+
+function applyFiltersToData(lb) {
+  const search  = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  const golfer  = document.getElementById('golferFilter').value;
+  return lb.filter(e => {
+    const nameOk   = !search || e.name.toLowerCase().includes(search);
+    const golferOk = !golfer || e.details.some(d => d.golfer === golfer);
+    return nameOk && golferOk;
+  });
+}
+
+function applyFilters() {
+  if (!leaderboard.length) return;
+  currentFiltered = applyFiltersToData(leaderboard);
+  renderFilteredLB(currentFiltered);
+}
+
+function renderFilteredLB(lb) {
+  const body = document.getElementById('lbBody');
+  if (!lb.length) { body.innerHTML = '<div class="no-results">No punters match your search.</div>'; return; }
+
+  body.innerHTML = lb.map((e, idx) => {
+    const rankClass = e.rank === 1 ? 'r1' : e.rank === 2 ? 'r2' : e.rank === 3 ? 'r3' : '';
+    const prize     = e.rank <= 3 ? `<span class="prize-tag">${PRIZES[e.rank-1]}</span>` : '';
+    let moveHtml = '';
+    if (e.movement > 0)       moveHtml = `<span class="lb-move move-up">▲${e.movement}</span>`;
+    else if (e.movement < 0)  moveHtml = `<span class="lb-move move-down">▼${Math.abs(e.movement)}</span>`;
+    else if (prevLB)          moveHtml = `<span class="lb-move move-same">—</span>`;
+
+    const gCards = e.details.map(d => {
+      const posDisp = d.hasData
+        ? `<span class="g-card-pos">${fmtPos(d.pos, golferData)}</span>`
+        : `<span class="g-card-pos no-data">–</span>`;
+      return `<div class="g-card">
+        <span class="g-card-name">${d.golfer}</span>
+        ${posDisp}
+      </div>`;
+    }).join('');
+
+    const noDataCount = e.details.filter(d => !d.hasData).length;
+    const scoreBreak  = e.details.map(d =>
+      `${d.golfer.split(' ').pop()}: ${d.hasData ? d.score : '–'}`
+    ).join(' · ');
+
+    return `<div class="lb-row ${rankClass}" id="lbrow-${idx}" onclick="toggleRow(${idx})">
+      <div class="lb-main">
+        <div class="lb-pos">${e.posLabel}</div>
+        <div class="lb-name-col">
+          <div class="lb-name">${e.name} ${prize} ${moveHtml}</div>
+        </div>
+        <div class="lb-score">${e.score}</div>
+        <div class="lb-chev">▾</div>
+      </div>
+      <div class="lb-detail">
+        <div class="detail-inner">
+          <div class="golfer-row">${gCards}</div>
+          <div class="lb-score-detail">
+            Score breakdown: <span>${scoreBreak}</span>
+            ${noDataCount ? `· <span style="color:var(--cream-muted)">${noDataCount} golfer${noDataCount>1?'s':''} awaiting data</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Prize holders
+  const top3 = leaderboard.slice(0,3);
+  ['p1holder','p2holder','p3holder'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (top3[i]) {
+      el.textContent = top3[i].tied ? `T${top3[i].rank}: ${top3[i].name}` : top3[i].name;
+    }
+  });
+}
+
+function fmtPos(pos, gData) {
+  if (pos === null || pos === undefined) return '–';
+  const tiedCount = Object.values(gData).filter(p => p === pos).length;
+  return tiedCount > 1 ? `T${pos}` : `${pos}`;
+}
+
+function toggleRow(idx) {
+  const row = document.getElementById(`lbrow-${idx}`);
+  if (row) row.classList.toggle('open');
+}
+
+/* =====================================================================
+   GOLFER SPOTLIGHT
+   ===================================================================== */
+function renderSpotlight(gData) {
+  const sorted = Object.entries(gData)
+    .filter(([,p]) => p !== null && p !== undefined)
+    .sort((a,b) => a[1]-b[1])
+    .slice(0,10);
+
+  if (!sorted.length) {
+    document.getElementById('spotlightBody').innerHTML = '<div class="no-results">No data yet.</div>';
+    return;
+  }
+
+  // Build pick counts map for displayed golfers
+  const html = sorted.map(([name, pos]) => {
+    const cnt = PICK_COUNTS[name] || 0;
+    const tiedCount = Object.values(gData).filter(p => p === pos).length;
+    const posLbl = tiedCount > 1 ? `T${pos}` : `${pos}`;
+    const pickers = cnt > 0
+      ? `<span class="pick-chip">${cnt} punter${cnt>1?'s':''}</span>`
+      : `<span class="unpicked-chip">Unpicked!</span>`;
+    return `<div class="spot-row">
+      <div class="spot-pos">${posLbl}</div>
+      <div class="spot-name">${name}</div>
+      <div class="spot-picks">${pickers}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('spotlightBody').innerHTML = html;
+}
+
+/* =====================================================================
+   NO-POSITION PANEL
+   Shows picked golfers where no position has been loaded from the sheet.
+   ===================================================================== */
+function renderCutTracker(gData) {
+  const sheetHasData = Object.keys(gData).length > 0;
+  const noDataGolfers = [];
+
+  ALL_PICKED.forEach(golfer => {
+    const pos = lookupPos(golfer, gData);
+    if (pos === null || pos === undefined) {
+      const affected = Object.entries(PICKS)
+        .filter(([, picks]) => picks.includes(golfer))
+        .map(([n]) => n);
+      noDataGolfers.push({ golfer, affected });
+    }
+  });
+
+  const body = document.getElementById('cutBody');
+
+  if (!sheetHasData) {
+    body.innerHTML = '<div class="nodata-none">⏳ Waiting for sheet data…</div>';
+    return;
+  }
+  if (!noDataGolfers.length) {
+    body.innerHTML = '<div class="nodata-none">✅ All picked golfers have positions</div>';
+    return;
+  }
+
+  body.innerHTML = noDataGolfers.map(({ golfer, affected }) =>
+    `<div class="nodata-item">
+      <div class="nodata-golfer">
+        ⏳ ${golfer}
+        <span class="nodata-tag">no position</span>
+      </div>
+      <div class="nodata-affected">Picked by: ${affected.join(', ')}</div>
+    </div>`
+  ).join('');
+}
+
+/* =====================================================================
+   GOLFER FILTER DROPDOWN
+   ===================================================================== */
+function populateFilter() {
+  const sel  = document.getElementById('golferFilter');
+  const all  = [...ALL_PICKED].sort();
+  sel.innerHTML = '<option value="">All Golfers</option>' +
+    all.map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+/* =====================================================================
+   CONNECTION STATUS CARD
+   ===================================================================== */
+const RAW_URL = CSV_URL;
+
+function setConnStatus(type, head, detail, extraBtns = '') {
+  const card = document.getElementById('connCard');
+  const testBtn = `<button class="conn-btn" onclick="window.open('${RAW_URL}','_blank')">🔗 Open raw sheet URL</button>`;
+  const refreshBtn = `<button class="conn-btn" onclick="manualRefresh()">↻ Retry now</button>`;
+  card.className = `conn-card show ${type}`;
+  document.getElementById('connHead').textContent = head;
+  document.getElementById('connDetail').innerHTML = detail;
+  document.getElementById('connBtns').innerHTML = (type !== 'ok' ? testBtn + refreshBtn : '') + extraBtns;
+}
+
+function hideConnStatus() {
+  document.getElementById('connCard').classList.remove('show');
+}
+
+/* =====================================================================
+   MAIN REFRESH CYCLE
+   ===================================================================== */
+async function refresh(showLoading = false) {
+  if (showLoading) document.getElementById('loading').classList.add('show');
+  document.getElementById('refreshBtn').textContent = '↻ Loading…';
+
+  try {
+    const data = await fetchData();
+    buildNormMap(data);
+    lookupPos._warned = {};
+    golferData  = data;
+    prevLB      = leaderboard.length ? [...leaderboard] : null;
+    leaderboard = buildLeaderboard(data);
+    lastFetch   = new Date();
+
+    const sheetTotal  = Object.keys(data).length;
+    const allPicked   = [...ALL_PICKED];
+    const withPos     = allPicked.filter(g => {
+      const p = lookupPos(g, data); return p !== null && p !== undefined;
+    }).length;
+    const pickedTotal = allPicked.length;
+
+    document.getElementById('errorMsg').classList.remove('show');
+    document.getElementById('lastUpdated').textContent =
+      `Last updated: ${lastFetch.toLocaleTimeString()} · ${sheetTotal} rows in sheet · ${withPos}/${pickedTotal} golfers have positions`;
+
+    if (sheetTotal === 0) {
+      // Sheet loaded but returned no rows
+      setConnStatus('err',
+        '⚠ Sheet returned 0 rows',
+        `The connection worked but the sheet appears empty, or the column headers don't match.<br>
+        Expected columns: <b>Player</b> (column A) and <b>Position</b> (column B).<br>
+        Click "Open raw sheet URL" to see exactly what the sheet is returning.`
+      );
+    } else if (withPos === 0 && sheetTotal > 0) {
+      // Names loaded but nothing matched
+      setConnStatus('warn',
+        `⚠ ${sheetTotal} rows loaded but 0 golfer names matched`,
+        `The sheet data is coming through but the golfer names in the sheet don't match the hardcoded names.<br>
+        <b>Press Shift+D</b> to open the debug panel — it shows every name exactly as it appears in the sheet (gold = matched, grey = unmatched).<br>
+        Common causes: different spelling, accented characters, or "Last, First" vs "First Last" format.`
+      );
+    } else if (withPos < pickedTotal) {
+      // Partial match — some without positions yet
+      setConnStatus('warn',
+        `ℹ ${withPos} of ${pickedTotal} picked golfers have positions`,
+        `${pickedTotal - withPos} golfers are showing "–" — they may not have teed off yet, or their names differ slightly in the sheet.<br>
+        Press Shift+D to check exact sheet names.`
+      );
+    } else {
+      hideConnStatus();
+    }
+
+    renderLeaderboard(leaderboard);
+    renderSpotlight(data);
+    renderCutTracker(data);
+    renderRound();
+
+    const stats = computeStats(leaderboard, data);
+    renderTicker(stats);
+
+    resetCountdown();
+  } catch (err) {
+    console.error('[Masters Pool] Fetch error:', err);
+    document.getElementById('lastUpdated').textContent = 'Failed to load — retrying in 5 min…';
+    setConnStatus('err',
+      '❌ Could not load sheet data',
+      err.message.replace(/\n/g, '<br>') +
+      `<br><br><b>Most common fix:</b> In Google Sheets → <b>File → Share → Publish to web</b> → choose "Entire Document" → click Publish.<br>
+      Then click "Open raw sheet URL" below — if you see JSON data in the browser, the connection is working.`
+    );
+  } finally {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('refreshBtn').textContent = '↻ Refresh';
+  }
+}
+
+function manualRefresh() {
+  clearInterval(refreshTmr);
+  clearInterval(countdownTmr);
+  refresh(false).then(() => {
+    startAutoRefresh();
+  });
+}
+
+function resetCountdown() {
+  countdownSec = 300;
+  updateCountdown();
+}
+
+function updateCountdown() {
+  const el = document.getElementById('countdown');
+  const m  = Math.floor(countdownSec / 60);
+  const s  = countdownSec % 60;
+  if (el) el.textContent = `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function startAutoRefresh() {
+  clearInterval(countdownTmr);
+  clearInterval(refreshTmr);
+
+  countdownTmr = setInterval(() => {
+    countdownSec = Math.max(0, countdownSec - 1);
+    updateCountdown();
+  }, 1000);
+
+  refreshTmr = setInterval(() => {
+    refresh(false);
+  }, REFRESH_INTERVAL);
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+async function init() {
+  populateFilter();
+  renderRound();
+
+  // Audio plays only on explicit user click (browser autoplay policy).
+  // The ♪ button handles this — no auto-play attempt on load.
+  await refresh(true);
+  startAutoRefresh();
+}
+
+/* =====================================================================
+   DEBUG PANEL — Shift+D
+   ===================================================================== */
+function renderDebugPanel() {
+  const panel   = document.getElementById('debugPanel');
+  const content = document.getElementById('debugContent');
+  if (!Object.keys(golferData).length) {
+    content.innerHTML = '<span style="color:#e57373">No data loaded yet.</span>';
+    panel.style.display = 'block';
+    return;
+  }
+
+  const sorted = Object.entries(golferData).sort((a,b) =>
+    (a[1] ?? 999) - (b[1] ?? 999)
+  );
+
+  content.innerHTML = sorted.map(([name, pos]) => {
+    const matched = ALL_PICKED.has(name) ||
+      Object.keys(normDataMap).some(k => {
+        const entry = normDataMap[k];
+        return entry.original === name && [...ALL_PICKED].some(p => normName(p) === k);
+      });
+    const anyMatch = [...ALL_PICKED].some(p =>
+      p === name || p.toLowerCase() === name.toLowerCase() || normName(p) === normName(name)
+    );
+    const colour = anyMatch ? '#c9a84c' : (pos === null ? '#e57373' : '#9a9282');
+    const tag    = anyMatch ? '✓ picked' : (pos === null ? 'no pos' : 'unpicked');
+    return `<div style="color:${colour}">${pos !== null && pos !== undefined ? String(pos).padStart(3,' ') : ' – '} · ${name} <span style="opacity:0.5">[${tag}]</span></div>`;
+  }).join('');
+
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.shiftKey && e.key === 'D') renderDebugPanel();
+});
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+// Start on DOM ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
